@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>SIAP HUMAS</title>
+<meta name="claude:search" content="Aplikasi pengaduan dan aspirasi untuk humas lembaga pendidikan. Pengguna mengirim pengaduan, melacak tiket, dan menilai layanan; petugas dan admin mengelola laporan lewat dasbor. Tampilan biru navy dengan mode gelap. Mirip portal LAPOR atau helpdesk.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f8fd;--card:#fff;--tx:#0f2342;--mu:#5b6b85;--pr:#0b2a5b;--ac:#4aa3e8;--lt:#e3f0fc;--bd:#d6e2f1;--ok:#1a9b5c;--wr:#d98a00;--er:#d13b3b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1424;--card:#12213a;--tx:#e8f0fb;--mu:#93a6c4;--pr:#4aa3e8;--ac:#4aa3e8;--lt:#1a2f52;--bd:#25395c}}
+:root[data-theme="dark"]{--bg:#0a1424;--card:#12213a;--tx:#e8f0fb;--mu:#93a6c4;--pr:#4aa3e8;--ac:#4aa3e8;--lt:#1a2f52;--bd:#25395c}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px;padding:10px 14px;flex-wrap:wrap}
+.logo{font-weight:800;color:var(--pr);font-size:18px}nav{display:flex;gap:2px;flex-wrap:wrap;flex:1}
+nav a,.btn{cursor:pointer;border:0;text-decoration:none;color:var(--tx);padding:7px 10px;border-radius:8px;font:inherit;font-size:14px;background:none}
+nav a:hover,nav a.on{background:var(--lt);color:var(--pr)}
+.btn{background:var(--pr);color:#fff;font-weight:600}:root[data-theme="dark"] .btn,@media(prefers-color-scheme:dark){}
+.btn.s{background:var(--lt);color:var(--pr)}.btn.d{background:var(--er);color:#fff}
+main{max-width:1000px;margin:0 auto;padding:16px 14px 60px}
+.hero{background:linear-gradient(135deg,#0b2a5b,#2b7fcf);color:#fff;border-radius:16px;padding:30px 20px;margin-bottom:16px}
+.hero h1{margin:0 0 6px;font-size:26px}.hero .btn{background:#fff;color:#0b2a5b;margin:10px 8px 0 0}.hero .btn.s{background:rgba(255,255,255,.2);color:#fff}
+.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:16px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px;animation:f .3s}
+@keyframes f{from{opacity:0;transform:translateY(6px)}}
+.n{font-size:28px;font-weight:800;color:var(--pr)}.mu{color:var(--mu);font-size:13px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 3px}
+input,select,textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+.tb{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd);white-space:nowrap}tr.r{cursor:pointer}tr.r:hover{background:var(--lt)}
+.b{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:var(--lt);color:var(--pr)}.b.demo{background:#fff3d1;color:#7a5200}
+.bar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}.bar i{display:block;height:14px;background:var(--ac);border-radius:4px;min-width:2px}
+.cols{display:flex;gap:6px;align-items:flex-end;height:120px}.cols div{flex:1;background:var(--ac);border-radius:4px 4px 0 0;position:relative;min-height:2px}.cols span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:11px;color:var(--mu)}
+.step{padding:6px 0 6px 18px;border-left:3px solid var(--bd);margin-left:6px;color:var(--mu)}.step.on{border-color:var(--ok);color:var(--tx);font-weight:600}
+.sec{display:none}.sec.on{display:block}details{margin:6px 0}summary{cursor:pointer;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--pr);color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:9;max-width:90%}
+</style></head><body>
+<header><span class="logo">🛡️ SIAP HUMAS</span>
+<nav id="nav"></nav><button class="btn s" id="th" aria-label="Ganti tema">🌓</button></header>
+<main id="m"></main><div id="toast"></div>
+<script>
+const ST=['Diterima','Diverifikasi','Diteruskan','Ditindaklanjuti','Selesai','Ditutup'];
+const NAV=[['beranda','Beranda'],['buat','Buat Pengaduan'],['cek','Cek Status'],['info','Informasi & FAQ'],['kontak','Kontak'],['admin','Masuk Petugas']];
+const CATS0=['Pelayanan administrasi','Pelayanan akademik','Sarana dan prasarana','Pelayanan tenaga pendidik','Pelayanan tenaga kependidikan','Informasi dan komunikasi','Keamanan dan kenyamanan','Kegiatan dan program lembaga','Etika dan kedisiplinan','Kritik dan saran','Lainnya'];
+const STAFF0=[{u:'admin',p:'admin123',n:'Administrator',r:'admin'},{u:'petugas',p:'petugas123',n:'Sari Wulandari',r:'petugas'},{u:'petugas2',p:'petugas123',n:'Budi Hartono',r:'petugas'}];
+let S,me=null,sel=null,timer;
+const $=(s)=>document.querySelector(s);
+const esc=(t)=>String(t??'').replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){try{localStorage.setItem('siaphumas',JSON.stringify(S))}catch(e){}}
+function load(){try{const r=localStorage.getItem('siaphumas');if(r)return JSON.parse(r)}catch(e){}return null}
+function seed(){let c=[],r=7;const rnd=(n)=>{r=(r*9301+49297)%233280;return Math.floor(r/233280*n)};
+ const sts=[...Array(75).fill(4),...Array(30).fill(3),...Array(15).fill(0)];
+ sts.forEach((s,i)=>{if(i>=75&&i<90)s=2;if(i>=90&&i<105)s=3;if(i>=105)s=rnd(2);
+  const d=new Date(2026,rnd(11),1+rnd(27));
+  c.push({id:'SIM-2026-'+String(i+1).padStart(4,'0'),kode:'0000',demo:true,type:'Pengaduan',nama:'Pelapor Simulasi '+(i+1),anon:i%5==0,wa:'',email:'',cat:CATS0[rnd(11)],judul:'Contoh laporan simulasi #'+(i+1),desk:'Data simulasi untuk demonstrasi dasbor.',lok:'Kampus',tgl:d.toISOString().slice(0,10),urg:['Rendah','Sedang','Tinggi','Darurat'][rnd(4)],st:s,petugas:i%2?'petugas':'petugas2',
+  hist:[{st:0,t:d.toISOString().slice(0,10),n:'Laporan diterima'}],resp:[],rate:s>=4?{avg:3+rnd(3)}:null,dur:s>=4?1+rnd(9):null,tolak:''})});
+ return{c,cats:CATS0.slice(),staff:STAFF0}}
+S=load()||seed();
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(timer);timer=setTimeout(()=>e.style.display='none',3500)}
+const today=()=>new Date().toISOString().slice(0,10);
+function stat(x){return x.tolak?'Ditolak':ST[x.st]}
+function go(){const h=(location.hash||'#beranda').slice(1);
+ $('#nav').innerHTML=NAV.map(([k,l])=>`<a href="#${k}" class="${h==k?'on':''}">${k=='admin'&&me?'Dasbor':l}</a>`).join('');
+ $('#m').innerHTML=({beranda,buat,cek,info,kontak,admin})[h]?.()||beranda();bind(h)}
+function beranda(){const t=S.c.length,d=S.c.filter(x=>x.st>=4).length,p=S.c.filter(x=>x.st>=1&&x.st<4).length;
+ const rs=S.c.filter(x=>x.rate);const kp=rs.length?(rs.reduce((a,x)=>a+x.rate.avg,0)/rs.length).toFixed(1):'-';
+ return`<div class="hero"><h1>Suara Anda, Prioritas Pelayanan Kami</h1><div>Sampaikan pengaduan, kritik, saran, aspirasi, atau permintaan informasi dengan mudah dan transparan.</div><a class="btn" href="#buat">Buat Pengaduan</a><a class="btn s" href="#cek">Lacak Pengaduan</a></div>
+ <div class="g"><div class="c"><div class="n">${t}</div><div class="mu">Pengaduan masuk</div></div><div class="c"><div class="n">${d}</div><div class="mu">Selesai</div></div><div class="c"><div class="n">${p}</div><div class="mu">Dalam proses</div></div><div class="c"><div class="n">${kp}/5</div><div class="mu">Kepuasan pengguna</div></div></div>
+ <p class="mu">Angka di atas mencakup data simulasi (berlabel “SIM”) untuk demonstrasi.</p>
+ <div class="c"><b>Alur pengaduan</b>${ST.map((s,i)=>`<div class="step on">${i+1}. ${s}</div>`).join('')}</div>
+ <div class="c"><b>Layanan Humas</b><p>Pengaduan · Aspirasi dan saran · Permintaan informasi · Survei kepuasan · Pelacakan tiket</p></div>
+ <div class="c"><b>Pengumuman</b><p>Standar waktu layanan: verifikasi maksimal 2 hari kerja, penyelesaian 7 hari kerja.</p></div>
+ <div class="c"><b>Testimoni</b><p>“Laporan saya ditanggapi dalam dua hari, prosesnya jelas.” — Pengguna (contoh)</p></div>`}
+function buat(){return`<h2>Formulir Pengaduan</h2><form id="f" class="c">
+ <label>Jenis layanan</label><select name="type"><option>Pengaduan</option><option>Aspirasi / Saran</option><option>Permintaan Informasi</option></select>
+ <div class="row"><div><label>Nama pelapor *</label><input name="nama" required></div><div><label>NIS/NIM/No. identitas (opsional)</label><input name="nid"></div></div>
+ <div class="row"><div><label>WhatsApp *</label><input name="wa" required inputmode="tel" pattern="[0-9+ ]{8,16}"></div><div><label>Email *</label><input name="email" type="email" required></div></div>
+ <div class="row"><div><label>Kategori *</label><select name="cat">${S.cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div><div><label>Tingkat urgensi</label><select name="urg"><option>Rendah</option><option selected>Sedang</option><option>Tinggi</option><option>Darurat</option></select></div></div>
+ <label>Judul *</label><input name="judul" required maxlength="120"><label>Deskripsi / kronologi *</label><textarea name="desk" rows="5" required></textarea>
+ <div class="row"><div><label>Lokasi kejadian</label><input name="lok"></div><div><label>Tanggal kejadian</label><input name="tgl" type="date" max="${today()}"></div></div>
+ <label>Bukti (foto, video, PDF, dokumen; maks. 2 MB)</label><input type="file" name="bukti" accept="image/*,video/*,.pdf,.doc,.docx">
+ <label>Identitas pelapor</label><select name="anon"><option value="0">Terbuka</option><option value="1">Anonim</option></select>
+ <label style="font-weight:400"><input type="checkbox" required style="width:auto"> Saya menyetujui kebijakan privasi dan pengolahan data laporan ini.</label>
+ <p><button class="btn">Kirim</button></p></form><div id="res"></div>`}
+function cek(){return`<h2>Cek Status Pengaduan</h2><form id="k" class="c"><div class="row"><div><label>Nomor tiket</label><input name="id" required placeholder="SH-2026-0001"></div><div><label>Kode verifikasi</label><input name="kode" required></div></div><p><button class="btn">Lacak</button></p></form><div id="res"></div>`}
+function info(){return`<h2>Pusat Informasi</h2><div class="c"><b>FAQ</b>
+ <details><summary>Bagaimana cara membuat pengaduan?</summary>Buka “Buat Pengaduan”, isi formulir, lalu simpan nomor tiket dan kode verifikasi.</details>
+ <details><summary>Apakah identitas saya aman?</summary>Pilih mode anonim: nama disembunyikan dari petugas yang tidak berwenang.</details>
+ <details><summary>Berapa lama pengaduan diproses?</summary>Verifikasi maksimal 2 hari kerja, penyelesaian umumnya 7 hari kerja.</details>
+ <details><summary>Bagaimana jika tiket hilang?</summary>Hubungi Humas melalui kontak resmi lembaga.</details></div>
+ <div class="c"><b>Prosedur</b><p>Kirim laporan → verifikasi → diteruskan ke unit → tindak lanjut → selesai → nilai layanan.</p></div>`}
+function kontak(){return`<h2>Kontak</h2><div class="c">Alamat: Jl. Contoh No. 1 (isi alamat lembaga)<br>Email: humas@lembaga.example<br>Telepon: (021) 000-0000<br>Media sosial: @lembaga</div>`}
+function admin(){if(!me)return`<h2>Masuk Petugas / Admin</h2><form id="lg" class="c"><label>Pengguna</label><input name="u" required autocomplete="username"><label>Kata sandi</label><input name="p" type="password" required autocomplete="current-password"><p><button class="btn">Masuk</button></p><p class="mu">Akun demo: admin / admin123 · petugas / petugas123</p></form>`;
+ const L=me.r=='admin'?S.c:S.c.filter(x=>x.petugas==me.u);const q=(window.fq||{});
+ const F=L.filter(x=>(!q.s||stat(x)==q.s)&&(!q.c||x.cat==q.c)&&(!q.u||x.urg==q.u)&&(!q.d||x.tgl>=q.d)&&(!q.t||(x.judul+x.id).toLowerCase().includes(q.t.toLowerCase())));
+ const by=(f)=>{const o={};L.forEach(x=>{const k=f(x);o[k]=(o[k]||0)+1});return o};
+ const mo=by(x=>+x.tgl.slice(5,7)),mx=Math.max(1,...Object.values(mo));const ct=by(x=>x.cat),cm=Math.max(1,...Object.values(ct));
+ const rs=L.filter(x=>x.rate),du=L.filter(x=>x.dur);
+ const sc=(s)=>L.filter(s).length;
+ return`<div class="row"><h2 style="margin:0">Dasbor ${me.r=='admin'?'Administrator':'Petugas'}</h2><span style="text-align:right"><button class="btn s" id="csv">Ekspor CSV</button> <button class="btn d" id="out">Keluar</button></span></div>
+ <div class="g" style="margin-top:12px"><div class="c"><div class="n">${L.length}</div><div class="mu">Total</div></div><div class="c"><div class="n">${sc(x=>x.st<1&&!x.tolak)}</div><div class="mu">Baru</div></div><div class="c"><div class="n">${sc(x=>x.st>=1&&x.st<4&&!x.tolak)}</div><div class="mu">Dalam proses</div></div><div class="c"><div class="n">${sc(x=>x.st>=4)}</div><div class="mu">Selesai</div></div><div class="c"><div class="n">${sc(x=>x.tolak)}</div><div class="mu">Ditolak</div></div><div class="c"><div class="n">${sc(x=>['Tinggi','Darurat'].includes(x.urg)&&x.st<4)}</div><div class="mu">Prioritas tinggi</div></div><div class="c"><div class="n">${du.length?(du.reduce((a,x)=>a+x.dur,0)/du.length).toFixed(1):'-'}</div><div class="mu">Rata-rata hari selesai</div></div><div class="c"><div class="n">${rs.length?(rs.reduce((a,x)=>a+x.rate.avg,0)/rs.length).toFixed(1):'-'}</div><div class="mu">Kepuasan (1–5)</div></div></div>
+ <div class="c"><b>Pengaduan per bulan</b><div class="cols" style="margin:10px 0 24px">${[...Array(12)].map((_,i)=>`<div style="height:${(mo[i+1]||0)/mx*100}%" title="${mo[i+1]||0}"><span>${i+1}</span></div>`).join('')}</div></div>
+ <div class="c"><b>Per kategori</b>${Object.entries(ct).map(([k,v])=>`<div class="bar"><span style="width:42%">${esc(k)}</span><i style="width:${v/cm*45}%"></i>${v}</div>`).join('')}</div>
+ <div class="c"><b>Daftar laporan</b><div class="row" style="margin:8px 0"><input id="qt" placeholder="Cari…" value="${esc(q.t||'')}"><select id="qs"><option value="">Semua status</option>${[...ST,'Ditolak'].map(s=>`<option ${q.s==s?'selected':''}>${s}</option>`).join('')}</select><select id="qc"><option value="">Semua kategori</option>${S.cats.map(s=>`<option ${q.c==s?'selected':''}>${esc(s)}</option>`).join('')}</select><select id="qu"><option value="">Semua urgensi</option>${['Rendah','Sedang','Tinggi','Darurat'].map(s=>`<option ${q.u==s?'selected':''}>${s}</option>`).join('')}</select><input id="qd" type="date" value="${q.d||''}"></div>
+ <div class="tb"><table><tr><th>Tiket</th><th>Judul</th><th>Pelapor</th><th>Urgensi</th><th>Status</th></tr>${F.slice(0,40).map(x=>`<tr class="r" data-id="${x.id}"><td>${x.id}${x.demo?' <span class="b demo">simulasi</span>':''}</td><td>${esc(x.judul)}</td><td>${x.anon&&me.r!='admin'?'Anonim':esc(x.nama)}</td><td>${x.urg}</td><td><span class="b">${stat(x)}</span></td></tr>`).join('')}</table></div><p class="mu">Menampilkan ${Math.min(40,F.length)} dari ${F.length}</p></div><div id="det"></div>`}
+function detail(id){const x=S.c.find(y=>y.id==id);if(!x)return;sel=id;
+ $('#det').innerHTML=`<div class="c"><b>${x.id}</b> · <span class="b">${stat(x)}</span><h3>${esc(x.judul)}</h3><p>${esc(x.desk)}</p><p class="mu">${esc(x.cat)} · ${esc(x.lok||'-')} · ${x.tgl} · ${x.anon&&me.r!='admin'?'Pelapor anonim':esc(x.nama)}</p>
+ <div class="row"><div><label>Status</label><select id="ds">${ST.map((s,i)=>`<option value="${i}" ${x.st==i?'selected':''}>${s}</option>`).join('')}</select></div>${me.r=='admin'?`<div><label>Petugas</label><select id="dp">${S.staff.filter(s=>s.r=='petugas').map(s=>`<option value="${s.u}" ${x.petugas==s.u?'selected':''}>${esc(s.n)}</option>`).join('')}</select></div>`:''}</div>
+ <label>Tanggapan untuk pelapor / catatan</label><textarea id="dr" rows="3"></textarea><p><button class="btn" id="dsave">Simpan</button> ${me.r=='admin'?'<button class="btn d" id="dtol">Tolak (wajib isi alasan di kolom di atas)</button>':''}</p>
+ ${x.hist.map(h=>`<div class="mu">${h.t} · ${ST[h.st]} · ${esc(h.n)}</div>`).join('')}</div>`;
+ $('#dsave').onclick=()=>{const ns=+$('#ds').value,t=$('#dr').value.trim();if(me.r=='admin'&&$('#dp'))x.petugas=$('#dp').value;
+  if(ns!=x.st||t){x.st=ns;x.hist.push({st:ns,t:today(),n:t||'Status diperbarui'});if(ns>=4&&!x.dur)x.dur=Math.max(1,Math.round((Date.now()-new Date(x.tgl))/864e5)%14||1)}save();toast('Tersimpan dan notifikasi dikirim (simulasi)');go();detail(id)};
+ const tb=$('#dtol');if(tb)tb.onclick=()=>{const t=$('#dr').value.trim();if(!t)return toast('Isi alasan penolakan');x.tolak=t;x.hist.push({st:x.st,t:today(),n:'Ditolak: '+t});save();go();detail(id)}}
+function bind(h){
+ if(h=='buat')$('#f').onsubmit=(e)=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
+  const fl=e.target.bukti.files[0];if(fl&&fl.size>2e6)return toast('Berkas maksimal 2 MB');
+  const n=S.c.filter(x=>!x.demo).length+1,id='SH-2026-'+String(n).padStart(4,'0'),kode=String(1000+Math.floor(Math.random()*9000));
+  S.c.unshift({id,kode,demo:false,type:d.type,nama:d.nama,anon:d.anon=='1',wa:d.wa,email:d.email,cat:d.cat,judul:d.judul,desk:d.desk,lok:d.lok,tgl:d.tgl||today(),urg:d.urg,st:0,petugas:'petugas',hist:[{st:0,t:today(),n:'Laporan diterima'}],bukti:fl?fl.name:'',rate:null,tolak:''});save();
+  $('#res').innerHTML=`<div class="c"><b>Berhasil dikirim.</b><p>Nomor tiket: <b>${id}</b><br>Kode verifikasi: <b>${kode}</b></p><p class="mu">Simpan keduanya untuk melacak status.</p></div>`;e.target.reset()};
+ if(h=='cek')$('#k').onsubmit=(e)=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const x=S.c.find(y=>y.id.toLowerCase()==d.id.trim().toLowerCase()&&y.kode==d.kode.trim());
+  if(!x)return $('#res').innerHTML='<div class="c">Tiket atau kode tidak cocok.</div>';
+  $('#res').innerHTML=`<div class="c"><b>${x.id}</b> — ${esc(x.judul)}<p>${x.tolak?`<span class="b">Ditolak</span> Alasan: ${esc(x.tolak)}`:ST.map((s,i)=>`<div class="step ${i<=x.st?'on':''}">${s}</div>`).join('')}</p><p class="mu">Estimasi selesai: 7 hari kerja sejak diterima.</p>${x.hist.map(h=>`<div class="mu">${h.t} · ${esc(h.n)}</div>`).join('')}
+  ${x.st>=4&&!x.rate&&!x.demo?`<hr><b>Nilai layanan kami</b><div class="row">${['Kecepatan','Keramahan','Kejelasan','Kualitas'].map((k,i)=>`<div><label>${k}</label><select class="rt"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div>`).join('')}</div><label>Komentar</label><input id="rc"><p><button class="btn" id="rs">Kirim penilaian</button></p>`:''}</div>`;
+  const b=$('#rs');if(b)b.onclick=()=>{const v=[...document.querySelectorAll('.rt')].map(s=>+s.value);x.rate={avg:v.reduce((a,b)=>a+b)/4,c:$('#rc').value};save();toast('Terima kasih atas penilaian Anda');b.disabled=true}};
+ if(h=='admin'){if(!me)$('#lg').onsubmit=(e)=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const u=S.staff.find(s=>s.u==d.u&&s.p==d.p);if(!u)return toast('Pengguna atau kata sandi salah');me=u;resetIdle();go()};
+  else{$('#out').onclick=()=>{me=null;go()};$('#csv').onclick=async()=>{const L=me.r=='admin'?S.c:S.c.filter(x=>x.petugas==me.u);const csv=['tiket,judul,kategori,urgensi,status,tanggal',...L.map(x=>[x.id,x.judul,x.cat,x.urg,stat(x),x.tgl].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','))].join('\n');
+   try{const d=await claude.use('downloads');if(!d)throw 0;await d.save({filename:'laporan-siap-humas.csv',data:csv})}catch(e){toast('Ekspor tidak tersedia di sini')}};
+   const fl=(k,id)=>{$(id).onchange=(e)=>{window.fq={...window.fq,[k]:e.target.value};go()}};fl('s','#qs');fl('c','#qc');fl('u','#qu');fl('d','#qd');fl('t','#qt');
+   document.querySelectorAll('tr.r').forEach(r=>r.onclick=()=>detail(r.dataset.id));if(sel)detail(sel)}}}
+let idle;function resetIdle(){clearTimeout(idle);if(me)idle=setTimeout(()=>{me=null;toast('Sesi berakhir (logout otomatis)');go()},9e5)}
+['click','keydown'].forEach(ev=>addEventListener(ev,resetIdle));
+$('#th').onclick=()=>{const r=document.documentElement,d=r.dataset.theme=='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark'};
+addEventListener('hashchange',go);go();
+</script></body></html>
